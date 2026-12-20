@@ -44,3 +44,11 @@ function list(category) {
     return this.expenses.filter(expense => expense.category === category);
 }
 
+function getTotal(expense){
+    let total = 0;
+    for (let i = 0; i < expenses.length; i++){
+        total += expenses[i].amount;
+    }
+    return total;
+}
+
