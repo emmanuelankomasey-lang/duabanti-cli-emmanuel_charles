@@ -82,4 +82,16 @@ getTotal(category){
     const sum = list.reduce((total, expense) => total + expense.amount, 0);
     console.log(category ? `Total for ${category}: ${sum}` : `Total: ${sum}`);
     }
+    async removeExpense(position){
+        const num = Number(position);
+        if (!Number.isInteger(num) || num < 1) {
+            throw new Error(`No expense at number ${num}. There are only ${this.expenses.length} recorded.`)
+        }
+        const [removed] = this.expenses.splice(index, 1);
+        await save(this.expenses);
+        return removed;
+    }
 }
+
+
+export default ExpenseTracker;
