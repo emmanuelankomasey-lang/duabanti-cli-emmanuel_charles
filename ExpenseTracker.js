@@ -28,32 +28,40 @@ class ExpenseTracker {
     constructor() {
         this.expenses = [];
     }
-async init() {
-    this.expenses = await load();
-    }    
-}
-
-async function addExpense(id, description, amount, category) {
-    const expense = {id, description, amount, category};
-    this.expenses.push(expense);
-    await save(this.expenses);
-    return expense;
-}
-
-function list(category) {
-    if (!category) return this.expenses;
-    return this.expenses.filter(expense => expense.category === category);
-}
-
-function getTotal(expense){
-    let total = 0;
-    for (let i = 0; i < expenses.length; i++){
-        total += expenses[i].amount;
+    async init() {
+        this.expenses = await load();
     }
-    return total;
+
+    async addExpense(id, description, amount, category) {
+        const expense = {id, description, amount, category};
+        this.expenses.push(expense);
+        await save(this.expenses);
+        return expense;
+    }
+    list(category) {
+        let list = this.expenses;
+        if (category){
+            const target = category.trim().toLowerCase();
+            list = this.expenses.filter(
+                (expense) => expense.category.toLowerCase() === target
+            );
+        } 
+    if (list.length === 0){
+            console.log (
+            category 
+            ?`No expenses found for category "${category}".`
+            : "No expenses recorded yet."
+        );
+        return;   
+    }
+    list.forEach((expense, index) => {
+        console.log(
+            `${index + 1}. ${expense.description} - ${expense.amount} [${expense.category}]`
+        );
+    });
 }
 
-function getTotal(category){
+getTotal(category){
     let list = this.expenses;
 
     if (category){
@@ -71,7 +79,7 @@ function getTotal(category){
         );
         return;
     }
-    const sum = this.getTotal(list);
+    const sum = list.reduce((total, expense) => total + expense.amount, 0);
     console.log(category ? `Total for ${category}: ${sum}` : `Total: ${sum}`);
+    }
 }
-

@@ -13,7 +13,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/emmanuelankomasey-lang/duabanti-cli-emmanuel_charles/issues"
   },
