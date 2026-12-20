@@ -1,7 +1,7 @@
 import ExpenseTracker from "./ExpenseTracker.js";
 
 function parseExpense(args) {
-    const [id, description, rawAmount, category = "Other"] = args;
+    const [id, description, rawAmount, category = "Other", rawDate] = args;
 
     if (!id || !description?.trim()) {
         throw new Error('Usage: node index.js add <id> "<description>" <amount> [category]');
@@ -16,7 +16,15 @@ function parseExpense(args) {
         throw new Error("Category cannot be empty.");
     }
 
-    return { id, description: description.trim(), amount, category };
+    let date = new Date().toISOString().slice(0, 10);
+    if (rawDate) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+            throw new Error(`Date must be YYYY-MM-DD, got: "${rawDate}"`);
+        }
+        date = rawDate;
+    }
+
+    return { id, description: description.trim(), amount, category, date};
 }
 
 function parseCategory(args) {
@@ -63,7 +71,8 @@ async function main() {
                 expense.id,
                 expense.description,
                 expense.amount,
-                expense.category
+                expense.category,
+                expense.date
             );
             console.log(`Added: ${expense.description}`);
             break;

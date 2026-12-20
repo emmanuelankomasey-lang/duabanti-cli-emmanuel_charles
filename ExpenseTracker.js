@@ -32,8 +32,8 @@ class ExpenseTracker {
         this.expenses = await load();
     }
 
-    async addExpense(id, description, amount, category) {
-        const expense = {id, description, amount, category};
+    async addExpense(id, description, amount, category, date) {
+        const expense = {id, description, amount, category, date};
         this.expenses.push(expense);
         await save(this.expenses);
         return expense;
@@ -91,6 +91,7 @@ getTotal(category){
         await save(this.expenses);
         return removed;
     }
+    
 }
 
 
