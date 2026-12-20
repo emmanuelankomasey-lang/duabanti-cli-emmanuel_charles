@@ -1,50 +1,94 @@
-import ExpenseTracker from './ExpenseTracker.js';
+import ExpenseTracker from "./ExpenseTracker.js";
 
 function parseExpense(args) {
-    const [description, rawAmount, category = "Other"] = args;
+    const [id, description, rawAmount, category = "Other"] = args;
 
-    if (!description || description.trim() === "") {
-        throw new Error(`A description is required: add "Waakye" 15 Food`);
+    if (!id || !description?.trim()) {
+        throw new Error('Usage: node index.js add <id> "<description>" <amount> [category]');
     }
 
-    if (rawAmount === undefined) {
-        throw new Error(`An amount is required: add "Waakye" 15 Food`);
-    }
     const amount = Number(rawAmount);
-    if (Number.isNaN(amount)) {
-        throw new Error(`Amount must a number, got: "${rawAmount}"`);
+    if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error(`Amount must be a positive number, got: "${rawAmount}"`);
     }
-    if (amount <= 0) {
-        throw new Error(`Amount must be more than zero, got: ${amount}`);
+
+    if (!category.trim()) {
+        throw new Error("Category cannot be empty.");
     }
-    return {
-        id, 
-        description: description.trim(),
-        amount,
-        category
-    };
+
+    return { id, description: description.trim(), amount, category };
 }
-try {
-    const expense = parseExpense(args);
-    const expenses = await load();
-    await SVGAElement([...expenses, expense]);
-    console.log (`Added: ${formatExpense(expense)}`);
-} catch (error) {
-    console.error(`Could not add that: ${error.message}`);
-    process.exit(1);
+
+function parseCategory(args) {
+    if (args.length === 0) return undefined;
+    if (args.length === 2 && args[0] === "--category" && args[1].trim()) {
+        return args[1];
+    }
+    throw new Error("Expected [--category <name>].");
 }
 
 function showHelp() {
     console.log(`
-        Expense tracker - track daily spending in cedis
+Expense tracker - track daily spending in cedis
 
-        Usage:
-            node index.js add <id> <description> <amount> <category>
-            node index.js list
-            node index.js total [--category <name>]
-            node index.js remove <id> <description> <amount> <category>
-        Examples:
-            node index.js add "Loaded fries" 100 Food
-            node index.js total --category Transport
-    `);
+Usage:
+    node index.js add <id> <description> <amount> [category]
+    node index.js list [--category <name>]
+    node index.js total [--category <name>]
+    node index.js remove <number>
+
+Examples:
+    node index.js add 1 "Loaded fries" 100 Food
+    node index.js list --category Food
+    node index.js total --category Transport
+    node index.js remove 1
+`);
 }
+
+async function main() {
+    const [command, ...args] = process.argv.slice(2);
+
+    if (!command || command === "help") {
+        showHelp();
+        return;
+    }
+
+    const tracker = new ExpenseTracker();
+    await tracker.init();
+
+    switch (command) {
+        case "add": {
+            const expense = parseExpense(args);
+            await tracker.addExpense(
+                expense.id,
+                expense.description,
+                expense.amount,
+                expense.category
+            );
+            console.log(`Added: ${expense.description}`);
+            break;
+        }
+        case "list":
+            tracker.list(parseCategory(args));
+            break;
+        case "total":
+            tracker.getTotal(parseCategory(args));
+            break;
+        case "remove": {
+            if (args.length !== 1) {
+                throw new Error("Usage: node index.js remove <number>");
+            }
+            const removed = await tracker.removeExpense(args[0]);
+            console.log(`Removed: ${removed.description}`);
+            break;
+        }
+        default:
+            showHelp();
+            throw new Error(`Unknown command: ${command}`);
+    }
+}
+
+main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+});
