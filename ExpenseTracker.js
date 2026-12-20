@@ -33,9 +33,10 @@ async init() {
     }    
 }
 
-async function newExpense(id, description, amount, category) {
-    this.expenses.push({id, description, amount, category});
-    await save(this,expenses);
+async function addExpense(id, description, amount, category) {
+    const expense = {id, description, amount, category};
+    this.expenses.push(expense);
+    await save(this.expenses);
     return expense;
 }
 
@@ -50,5 +51,27 @@ function getTotal(expense){
         total += expenses[i].amount;
     }
     return total;
+}
+
+function getTotal(category){
+    let list = this.expenses;
+
+    if (category){
+        const target = category.trim().toLowerCase();
+        list = this.expenses.filter(
+            (expense) => expense.category.toLowerCase() === target
+        );
+    }
+
+    if (list.length === 0){
+        console.log (
+            category 
+            ?`No expenses found for category "${category}".`
+            : "No expenses recorded yet."
+        );
+        return;
+    }
+    const sum = this.getTotal(list);
+    console.log(category ? `Total for ${category}: ${sum}` : `Total: ${sum}`);
 }
 
