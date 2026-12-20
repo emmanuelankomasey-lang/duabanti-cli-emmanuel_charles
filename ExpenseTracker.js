@@ -23,3 +23,19 @@ async function load() {
 async function save(expenses) {
     await writeFile(DATA_FILE, JSON.stringify(expenses, null, 2), "utf8");
 }
+
+class ExpenseTracker {
+    constructor() {
+        this.expenses = [];
+    }
+async init() {
+    this.expenses = await load();
+    }    
+}
+
+async function newExpense(id, description, amount, category) {
+    this.expenses.push({id, description, amount, category});
+    await save(this,expenses);
+    return expense;
+}
+

@@ -1,9 +1,6 @@
 import ExpenseTracker from './ExpenseTracker.js';
 
 
-function newExpense(id, description, amount, category){
-
-}
 function showHelp() {
     console.log(`
         Expense tracker - track daily spending in cedis
