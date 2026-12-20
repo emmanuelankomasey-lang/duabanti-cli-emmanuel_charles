@@ -84,10 +84,10 @@ getTotal(category){
     }
     async removeExpense(position){
         const num = Number(position);
-        if (!Number.isInteger(num) || num < 1) {
-            throw new Error(`No expense at number ${num}. There are only ${this.expenses.length} recorded.`)
+        if (!Number.isInteger(num) || num < 1 || num > this.expenses.length) {
+            throw new Error(`No expense at number ${num}. There are only ${this.expenses.length} recorded.`);
         }
-        const [removed] = this.expenses.splice(index, 1);
+        const [removed] = this.expenses.splice(num - 1, 1);
         await save(this.expenses);
         return removed;
     }
