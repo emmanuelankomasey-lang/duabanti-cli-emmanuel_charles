@@ -39,3 +39,8 @@ async function newExpense(id, description, amount, category) {
     return expense;
 }
 
+function list(category) {
+    if (!category) return this.expenses;
+    return this.expenses.filter(expense => expense.category === category);
+}
+
